@@ -9,20 +9,10 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Resolve payload release asset
-        id: asset
-        env:
-          GH_RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ID=$(gh api "repos/${{ github.repository }}/releases" -q '.[0].assets[] | select(.name=="platox_payload.zip") | .id' | head -1)
-          echo "asset_id=$ID" >> "$GITHUB_OUTPUT"
-          echo "asset id: $ID"
+        with:
+          lfs: false
 
       - name: Build dylib + patch + package IPA
-        env:
-          GH_RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_ASSET_ID: ${{ steps.asset.outputs.asset_id }}
         run: |
           sed -i '' 's/\r$//' build.sh
           chmod +x build.sh

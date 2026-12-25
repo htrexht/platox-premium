@@ -7,14 +7,15 @@ echo "=== [1/6] ldid ==="
 command -v ldid >/dev/null || brew install ldid
 ldid -V || true
 
-echo "=== [2/6] fetch decrypted payload ==="
-if [ ! -d work ]; then
+echo "=== [2/6] unpack decrypted payload ==="
+if [ ! -d work/Payload/PlatoVPN.app ]; then
   mkdir -p work
-  curl -sL -H "Authorization: Bearer ${GH_RELEASE_TOKEN}" \
-    -H "Accept: application/octet-stream" \
-    "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/assets/${RELEASE_ASSET_ID}" \
-    -o work/payload.zip
-  cd work && unzip -q payload.zip && cd ..
+  SRC=""
+  for c in ../platox_payload.zip ./platox_payload.zip; do
+    [ -f "$c" ] && SRC="$c" && break
+  done
+  [ -n "$SRC" ] || { echo "platox_payload.zip not found"; exit 1; }
+  unzip -q "$SRC" -d work
 fi
 [ -d work/Payload/PlatoVPN.app ] || { echo "Payload missing"; exit 1; }
 
