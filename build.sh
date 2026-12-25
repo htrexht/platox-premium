@@ -16,6 +16,10 @@ if [ ! -d work/Payload/PlatoVPN.app ]; then
   done
   [ -n "$SRC" ] || { echo "platox_payload.zip not found"; exit 1; }
   unzip -q "$SRC" -d work
+  # zip may contain PlatoVPN.app/ at root level -> normalize to Payload/
+  if [ -d work/PlatoVPN.app ] && [ ! -d work/Payload/PlatoVPN.app ]; then
+    mkdir -p work/Payload && mv work/PlatoVPN.app work/Payload/
+  fi
 fi
 [ -d work/Payload/PlatoVPN.app ] || { echo "Payload missing"; exit 1; }
 
