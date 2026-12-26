@@ -19,6 +19,10 @@ GATE_OFF      = 0x1D84AC
 GATE_ORIG     = bytes.fromhex('f85fbca9f65701a9')  # stp x28,x27,[sp,#-0x20]! prologue
 GATE_PATCH    = bytes.fromhex('20008052c0035fd6')                  # mov w0,#1 ; ret
 
+POPUP_OFF     = 0xAB2C4   # showExpirePayAlertView() entry (MGMain2ViewController+Other.swift)
+POPUP_ORIG    = bytes.fromhex('fc6fbaa9')         # stp x28,x27,[sp,#-0x10]!
+POPUP_PATCH   = bytes.fromhex('c0035fd6')          # ret
+
 CMD_END_OFF   = 0x3C88          # 32 + sizeofcmds(0x3C68)
 FIRST_SEC_OFF = 0x4000
 DYLIB_PATH    = b'@executable_path/Frameworks/libplatoxpremium.dylib'
@@ -52,6 +56,15 @@ def patch(src, dst, verify_only=False):
         print('[=] membership gate already patched')
     else:
         raise SystemExit('[-] gate bytes mismatch: %s' % d[GATE_OFF:GATE_OFF+8].hex())
+
+    # --- patch 2: never show "membership expired" paywall popup ---
+    if d[POPUP_OFF:POPUP_OFF+4] == POPUP_ORIG:
+        d[POPUP_OFF:POPUP_OFF+4] = POPUP_PATCH
+        print('[+] disabled showExpirePayAlertView popup @ 0x%X (ret)' % POPUP_OFF)
+    elif d[POPUP_OFF:POPUP_OFF+4] == POPUP_PATCH:
+        print('[=] showExpirePayAlertView popup already disabled')
+    else:
+        raise SystemExit('[-] popup bytes mismatch: %s' % d[POPUP_OFF:POPUP_OFF+4].hex())
 
     if verify_only:
         return
