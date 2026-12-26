@@ -1,0 +1,22 @@
+name: probe-api
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe API hosts from GitHub runner
+        run: |
+          set +e
+          hosts="H1.mistralapi.online H2.mistralapi.online H3.mistralapi.online L1.mistralapi.online L2.mistralapi.online L3.mistralapi.online H1.quick-api.online H2.quick-api.online H3.quick-api.online L1.quick-api.online L2.quick-api.online L3.quick-api.online H1.claudeservice.site H2.claudeservice.site H3.claudeservice.site L1.claudeservice.site L2.claudeservice.site L3.claudeservice.site"
+          for h in $hosts; do
+            echo "=== $h ==="
+            curl -sS -m 8 -o /tmp/o1 -w "GET / -> %{http_code} %{size_download}B %{remote_ip}\n" "https://$h/" ; head -c 120 /tmp/o1; echo
+            curl -sS -m 8 -X POST -H 'Content-Type: application/json' -H 'User-Agent: PlatoVPN/2.1.1 CFNetwork/1410.0.3 Darwin/22.6.0' -d '{}' -o /tmp/o2 -w "POST /v1/node/list -> %{http_code} %{size_download}B\n" "https://$h/v1/node/list" ; head -c 300 /tmp/o2; echo
+          done
+          echo "=== www.maoxuyanyan.com ==="
+          curl -sS -m 8 -o /tmp/o3 -w "GET / -> %{http_code} %{size_download}B %{remote_ip}\n" "https://www.maoxuyanyan.com/"; head -c 300 /tmp/o3; echo
+          echo "=== event.tuyavov.com ==="
+          curl -sS -m 8 -o /tmp/o4 -w "GET / -> %{http_code} %{size_download}B %{remote_ip}\n" "https://event.tuyavov.com/"; head -c 200 /tmp/o4; echo
