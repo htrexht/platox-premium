@@ -43,9 +43,10 @@ struct mach_header_64 {
     uint32_t reserved;
 };
 
-extern uint32_t _dyld_get_image_count(void);
-extern const char *_dyld_get_image_name(uint32_t image_index);
-extern const struct mach_header_64 *_dyld_get_image_header(uint32_t image_index);
+/* NOTE: real Mach-O symbols are __dyld_image_count / __dyld_get_image_* (double underscore) */
+extern uint32_t dyld_image_count(void) __asm__("__dyld_image_count");
+extern const char *dyld_get_image_name(uint32_t image_index) __asm__("__dyld_get_image_name");
+extern const struct mach_header_64 *dyld_get_image_header(uint32_t image_index) __asm__("__dyld_get_image_header");
 extern long write(int fd, const void *buf, size_t n);
 
 #define GATE_OFF  0x1D84ACu
@@ -83,10 +84,10 @@ static int contains_plato(const char *s) {
 
 __attribute__((constructor))
 static void platoxPremiumInit(void) {
-    for (uint32_t i = 0; i < _dyld_get_image_count(); i++) {
-        const char *nm = _dyld_get_image_name(i);
+    for (uint32_t i = 0; i < dyld_image_count(); i++) {
+        const char *nm = dyld_get_image_name(i);
         if (nm && contains_plato(nm)) {
-            const struct mach_header_64 *hdr = _dyld_get_image_header(i);
+            const struct mach_header_64 *hdr = dyld_get_image_header(i);
             if (hdr && hdr->magic == 0xFEEDFACFu) {
                 g_base = (uintptr_t)hdr;
                 break;
