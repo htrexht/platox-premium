@@ -17,11 +17,14 @@ TRAMP_X3 = 0x3D00   # completion block in x3
 TRAMP_X4 = 0x3D20   # completion block in x4
 
 TRAMP_CODE = {
-    TRAMP_X2: bytes.fromhex('a20000b4' '480040f9' 'e00302aa' '010080d2' '00011fd6' 'c0035fd6'),
-    TRAMP_X3: bytes.fromhex('a30000b4' '680040f9' 'e00303aa' '010080d2' '00011fd6' 'c0035fd6'),
-    TRAMP_X4: bytes.fromhex('a40000b4' '880040f9' 'e00304aa' '010080d2' '00011fd6' 'c0035fd6'),
+    # Block layout: isa@0, flags@8, reserved@12, invoke@16 => load [xN, #16]
+    # Zero BOTH x1 and x2 before invoke: completion signatures are (ad, NSError*) or (NSError*);
+    # leaving x2 as the original unitID/request arg makes the app treat it as NSError -> crash.
+    TRAMP_X2: bytes.fromhex('c20000b4' '480840f9' 'e00302aa' '010080d2' '020080d2' '00011fd6' 'c0035fd6'),
+    TRAMP_X3: bytes.fromhex('c30000b4' '680840f9' 'e00303aa' '010080d2' '020080d2' '00011fd6' 'c0035fd6'),
+    TRAMP_X4: bytes.fromhex('c40000b4' '880840f9' 'e00304aa' '010080d2' '020080d2' '00011fd6' 'c0035fd6'),
 }
-# cbz xN,#0x14 ; ldr x8,[xN] ; mov x0,xN ; mov x1,#0 ; br x8 ; ret
+# cbz xN,#0x18 ; ldr x8,[xN,#16] ; mov x0,xN ; mov x1,#0 ; mov x2,#0 ; br x8 ; ret
 
 RET = 0xD65F03C0
 
@@ -29,16 +32,18 @@ RET = 0xD65F03C0
 PATCHES = [
     # --- AdMob init ---
     (0x1004e9a9c, 'x2', '-[GADMobileAds startWithCompletionHandler:]'),
-    # --- AdMob full-screen loads (completion in x4) ---
-    (0x10045a090, 'x4', '+[GADAppOpenAd loadWithAdUnitID:request:completionHandler:]'),
-    (0x1004bacdc, 'x4', '+[GADInterstitialAd loadWithAdUnitID:request:completionHandler:]'),
-    (0x1004d1124, 'x4', '+[GADRewardedAd loadWithAdUnitID:request:completionHandler:]'),
-    (0x10046ee24, 'x4', '+[GADRewardedInterstitialAd loadWithAdUnitID:request:completionHandler:]'),
-    # --- AdMob loadWithAdResponseString (completion in x3) ---
-    (0x10045a2c0, 'x3', '+[GADAppOpenAd loadWithAdResponseString:completionHandler:]'),
-    (0x1004badfc, 'x3', '+[GADInterstitialAd loadWithAdResponseString:completionHandler:]'),
-    (0x1004d131c, 'x3', '+[GADRewardedAd loadWithAdResponseString:completionHandler:]'),
-    (0x10046f01c, 'x3', '+[GADRewardedInterstitialAd loadWithAdResponseString:completionHandler:]'),
+    # --- AdMob full-screen loads: 2-arg completion (ad, NSError*) ->
+    #     plain `ret` (do NOT invoke completion: nil ad + nil error hits `ad!` trap;
+    #     garbage error is bridged as SwiftError -> crash) ---
+    (0x10045a090, 'ret', '+[GADAppOpenAd loadWithAdUnitID:request:completionHandler:]'),
+    (0x1004bacdc, 'ret', '+[GADInterstitialAd loadWithAdUnitID:request:completionHandler:]'),
+    (0x1004d1124, 'ret', '+[GADRewardedAd loadWithAdUnitID:request:completionHandler:]'),
+    (0x10046ee24, 'ret', '+[GADRewardedInterstitialAd loadWithAdUnitID:request:completionHandler:]'),
+    # --- AdMob loadWithAdResponseString (2-arg completion -> ret) ---
+    (0x10045a2c0, 'ret', '+[GADAppOpenAd loadWithAdResponseString:completionHandler:]'),
+    (0x1004badfc, 'ret', '+[GADInterstitialAd loadWithAdResponseString:completionHandler:]'),
+    (0x1004d131c, 'ret', '+[GADRewardedAd loadWithAdResponseString:completionHandler:]'),
+    (0x10046f01c, 'ret', '+[GADRewardedInterstitialAd loadWithAdResponseString:completionHandler:]'),
     # --- AdMob banner / native ---
     (0x100448474, 'ret', '-[GADBannerView loadRequest:]'),
     (0x100448538, 'ret', '-[GADBannerView loadWithAdResponseString:]'),
@@ -51,17 +56,19 @@ PATCHES = [
     (0x10046f2b4, 'ret', '-[GADRewardedInterstitialAd presentFromRootViewController:userDidEarnRewardHandler:]'),
     # --- Yandex ---
     (0x1005358bc, 'x2', '+[YMAYandexAds initializeSDKWithCompletionHandler:]'),
-    (0x10052c628, 'x3', '-[YMAInterstitialAdLoader loadAdWith:completionHandler:]'),
-    (0x10052ec40, 'x3', '-[YMARewardedAdLoader loadAdWith:completionHandler:]'),
-    (0x10052cd58, 'x4', '-[YMAInterstitialAdLoader _loadAdWithAdUnitID:readyResponse:completion:]'),
-    (0x10052f334, 'x4', '-[YMARewardedAdLoader _loadAdWithAdUnitID:readyResponse:completion:]'),
+    # Yandex loader callbacks are 2-arg (ad, NSError*) -> ret (do not call completion)
+    (0x10052c628, 'ret', '-[YMAInterstitialAdLoader loadAdWith:completionHandler:]'),
+    (0x10052ec40, 'ret', '-[YMARewardedAdLoader loadAdWith:completionHandler:]'),
+    (0x10052cd58, 'ret', '-[YMAInterstitialAdLoader _loadAdWithAdUnitID:readyResponse:completion:]'),
+    (0x10052f334, 'ret', '-[YMARewardedAdLoader _loadAdWithAdUnitID:readyResponse:completion:]'),
     (0x100528ca0, 'ret', '-[YMABannerAdView loadAdWithRequest:]'),
     (0x10052b5fc, 'ret', '-[YMAInterstitialAd showFromViewController:]'),
     (0x10052da08, 'ret', '-[YMARewardedAd showFromViewController:]'),
     # --- UMP consent ---
     (0x100514980, 'x3', '-[UMPConsentInformation requestConsentInfoUpdateWithParameters:completionHandler:]'),
-    (0x100518ae8, 'x2', '+[UMPConsentForm loadWithCompletionHandler:]'),
-    (0x100518b00, 'x3', '+[UMPConsentForm loadWithOrigin:completionHandler:]'),
+    # UMP form load callbacks are 2-arg (form, NSError*) -> ret (do not call completion)
+    (0x100518ae8, 'ret', '+[UMPConsentForm loadWithCompletionHandler:]'),
+    (0x100518b00, 'ret', '+[UMPConsentForm loadWithOrigin:completionHandler:]'),
     (0x100518f9c, 'x3', '+[UMPConsentForm loadAndPresentIfRequiredFromViewController:completionHandler:]'),
     (0x10051916c, 'x3', '+[UMPConsentForm presentPrivacyOptionsFormFromViewController:completionHandler:]'),
     (0x1005194c4, 'x3', '-[UMPConsentForm presentFromViewController:completionHandler:]'),
@@ -79,8 +86,9 @@ def apply(d):
     """d: bytearray of main binary; returns count of patched sites."""
     # install trampolines in header padding (keys are FILE OFFSETS; verify zero first)
     for off, code in TRAMP_CODE.items():
-        assert d[off:off + 24] == b'\0' * 24, 'tramp area not zero @%x' % off
-        d[off:off + 24] = code
+        assert len(code) <= 32, 'trampoline too long @%x' % off
+        assert d[off:off + len(code)] == b'\0' * len(code), 'tramp area not zero @%x' % off
+        d[off:off + len(code)] = code
     tramp = {'x2': 0x100000000 + TRAMP_X2, 'x3': 0x100000000 + TRAMP_X3, 'x4': 0x100000000 + TRAMP_X4}
     for va, kind, comment in PATCHES:
         off = va - 0x100000000
