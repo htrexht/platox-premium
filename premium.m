@@ -40,14 +40,14 @@ extern long write(int fd, const void *buf, size_t n);
 
 static const struct { uint32_t off; uint32_t word; } kAdPatches[] = {
     { 0x4e9a9c, 0x17ec6891 }, /* -[GADMobileAds startWithCompletionHandler:] */
-    { 0x45a090, 0x17eea724 }, /* +[GADAppOpenAd loadWithAdUnitID:request:completionHandler:] */
-    { 0x4bacdc, 0x17ed2411 }, /* +[GADInterstitialAd loadWithAdUnitID:request:completionHandler:] */
-    { 0x4d1124, 0x17eccaff }, /* +[GADRewardedAd loadWithAdUnitID:request:completionHandler:] */
-    { 0x46ee24, 0x17ee53bf }, /* +[GADRewardedInterstitialAd loadWithAdUnitID:request:completionHandler:] */
-    { 0x45a2c0, 0x17eea690 }, /* +[GADAppOpenAd loadWithAdResponseString:completionHandler:] */
-    { 0x4badfc, 0x17ed23c1 }, /* +[GADInterstitialAd loadWithAdResponseString:completionHandler:] */
-    { 0x4d131c, 0x17ecca79 }, /* +[GADRewardedAd loadWithAdResponseString:completionHandler:] */
-    { 0x46f01c, 0x17ee5339 }, /* +[GADRewardedInterstitialAd loadWithAdResponseString:completionHandler:] */
+    { 0x45a090, 0xd65f03c0 }, /* +[GADAppOpenAd loadWithAdUnitID:request:completionHandler:] */
+    { 0x4bacdc, 0xd65f03c0 }, /* +[GADInterstitialAd loadWithAdUnitID:request:completionHandler:] */
+    { 0x4d1124, 0xd65f03c0 }, /* +[GADRewardedAd loadWithAdUnitID:request:completionHandler:] */
+    { 0x46ee24, 0xd65f03c0 }, /* +[GADRewardedInterstitialAd loadWithAdUnitID:request:completionHandler:] */
+    { 0x45a2c0, 0xd65f03c0 }, /* +[GADAppOpenAd loadWithAdResponseString:completionHandler:] */
+    { 0x4badfc, 0xd65f03c0 }, /* +[GADInterstitialAd loadWithAdResponseString:completionHandler:] */
+    { 0x4d131c, 0xd65f03c0 }, /* +[GADRewardedAd loadWithAdResponseString:completionHandler:] */
+    { 0x46f01c, 0xd65f03c0 }, /* +[GADRewardedInterstitialAd loadWithAdResponseString:completionHandler:] */
     { 0x448474, 0xd65f03c0 }, /* -[GADBannerView loadRequest:] */
     { 0x448538, 0xd65f03c0 }, /* -[GADBannerView loadWithAdResponseString:] */
     { 0x457e40, 0xd65f03c0 }, /* -[GADAdLoader loadRequest:] */
@@ -57,16 +57,16 @@ static const struct { uint32_t off; uint32_t word; } kAdPatches[] = {
     { 0x4d1740, 0xd65f03c0 }, /* -[GADRewardedAd presentFromRootViewController:userDidEarnRewardHandler:] */
     { 0x46f2b4, 0xd65f03c0 }, /* -[GADRewardedInterstitialAd presentFromRootViewController:userDidEarnRewardHandler:] */
     { 0x5358bc, 0x17eb3909 }, /* +[YMAYandexAds initializeSDKWithCompletionHandler:] */
-    { 0x52c628, 0x17eb5db6 }, /* -[YMAInterstitialAdLoader loadAdWith:completionHandler:] */
-    { 0x52ec40, 0x17eb5430 }, /* -[YMARewardedAdLoader loadAdWith:completionHandler:] */
-    { 0x52cd58, 0x17eb5bf2 }, /* -[YMAInterstitialAdLoader _loadAdWithAdUnitID:readyResponse:completion:] */
-    { 0x52f334, 0x17eb527b }, /* -[YMARewardedAdLoader _loadAdWithAdUnitID:readyResponse:completion:] */
+    { 0x52c628, 0xd65f03c0 }, /* -[YMAInterstitialAdLoader loadAdWith:completionHandler:] */
+    { 0x52ec40, 0xd65f03c0 }, /* -[YMARewardedAdLoader loadAdWith:completionHandler:] */
+    { 0x52cd58, 0xd65f03c0 }, /* -[YMAInterstitialAdLoader _loadAdWithAdUnitID:readyResponse:completion:] */
+    { 0x52f334, 0xd65f03c0 }, /* -[YMARewardedAdLoader _loadAdWithAdUnitID:readyResponse:completion:] */
     { 0x528ca0, 0xd65f03c0 }, /* -[YMABannerAdView loadAdWithRequest:] */
     { 0x52b5fc, 0xd65f03c0 }, /* -[YMAInterstitialAd showFromViewController:] */
     { 0x52da08, 0xd65f03c0 }, /* -[YMARewardedAd showFromViewController:] */
     { 0x514980, 0x17ebbce0 }, /* -[UMPConsentInformation requestConsentInfoUpdateWithParameters:completionHandler:] */
-    { 0x518ae8, 0x17ebac7e }, /* +[UMPConsentForm loadWithCompletionHandler:] */
-    { 0x518b00, 0x17ebac80 }, /* +[UMPConsentForm loadWithOrigin:completionHandler:] */
+    { 0x518ae8, 0xd65f03c0 }, /* +[UMPConsentForm loadWithCompletionHandler:] */
+    { 0x518b00, 0xd65f03c0 }, /* +[UMPConsentForm loadWithOrigin:completionHandler:] */
     { 0x518f9c, 0x17ebab59 }, /* +[UMPConsentForm loadAndPresentIfRequiredFromViewController:completionHandler:] */
     { 0x51916c, 0x17ebaae5 }, /* +[UMPConsentForm presentPrivacyOptionsFormFromViewController:completionHandler:] */
     { 0x5194c4, 0x17ebaa0f }, /* -[UMPConsentForm presentFromViewController:completionHandler:] */
